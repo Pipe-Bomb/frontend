@@ -10,21 +10,23 @@ interface Props {
 
 export function Markdown({ children, className }: Props) {
 	return (
-		<MD
-			className={cc(styles.container, className)}
-			options={{
-				overrides: {
-					a: {
-						component: ({ children, ...props }) => (
-							<Link {...props} target="_blank" className={styles.link}>
-								{children}
-							</Link>
-						),
+		<div className={className}>
+			<MD
+				className={cc(styles.markdown, className)}
+				options={{
+					overrides: {
+						a: {
+							component: ({ children, ...props }) => (
+								<Link {...props} target="_blank" className={styles.link}>
+									{children}
+								</Link>
+							),
+						},
 					},
-				},
-			}}
-		>
-			{children}
-		</MD>
+				}}
+			>
+				{children}
+			</MD>
+		</div>
 	);
 }

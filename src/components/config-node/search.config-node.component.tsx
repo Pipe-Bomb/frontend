@@ -2,6 +2,7 @@ import {
 	PluginConfig,
 	SearchConfigNode as SearchConfigNodeType,
 	searchPluginConfig,
+	searchUserConfig,
 } from "@api";
 import styles from "./search.config-node.module.scss";
 import { TextInput } from "@/components/text-input/text-input.component";
@@ -9,8 +10,8 @@ import { useEffect, useState } from "react";
 import { useDebounce } from "@/hook/debounce.hook";
 import { safeFetch } from "@/lib/api.util";
 import { Spinner } from "@/components/spinner/spinner.component";
-import { RootConfigNode } from "@/components/config-node/root.config-node.component";
 import { ConfigNode } from "@/components/config-node/config-node.component";
+import { useNotificationStore } from "@/store/notification.store";
 
 interface Props {
 	node: SearchConfigNodeType;
@@ -33,9 +34,11 @@ export function SearchConfigNode({
 	const [debounceValue, isDebouncing] = useDebounce(value, 500);
 	const [isSearching, setIsSearching] = useState(false);
 	const [results, setResults] = useState(node.results);
+	const { createNotification } = useNotificationStore();
 
 	useEffect(() => {
 		setValue(node.value);
+		setResults(node.results);
 	}, [node]);
 
 	useEffect(() => {
@@ -46,17 +49,30 @@ export function SearchConfigNode({
 		const abortController = new AbortController();
 		setIsSearching(true);
 
-		const request = safeFetch(
-			searchPluginConfig,
-			pluginId,
-			{
-				id: node.id,
-				query: value,
-			},
-			{
-				signal: abortController.signal,
-			},
-		);
+		const request = userConfigId
+			? safeFetch(
+					searchUserConfig,
+					pluginId,
+					userConfigId,
+					{
+						id: node.id,
+						query: value,
+					},
+					{
+						signal: abortController.signal,
+					},
+				)
+			: safeFetch(
+					searchPluginConfig,
+					pluginId,
+					{
+						id: node.id,
+						query: value,
+					},
+					{
+						signal: abortController.signal,
+					},
+				);
 
 		request.then(([status, data]) => {
 			if (abortController.signal.aborted) {
@@ -66,6 +82,8 @@ export function SearchConfigNode({
 
 			if (status == 200) {
 				setResults(data.node);
+			} else {
+				createNotification("Failed to search");
 			}
 		});
 

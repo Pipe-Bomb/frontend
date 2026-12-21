@@ -7,5 +7,9 @@ interface Props {
 }
 
 export function MarkdownConfigNode({ node }: Props) {
-	return <Markdown>{node.content}</Markdown>;
+	return (
+		<div>
+			<Markdown>{node.content}</Markdown>
+		</div>
+	);
 }

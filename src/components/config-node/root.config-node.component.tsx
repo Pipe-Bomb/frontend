@@ -13,6 +13,7 @@ interface Props {
 	onSave: (values: PluginConfigUpdateDtoValues) => void;
 	canEdit?: boolean;
 	onChange: (config: PluginConfig) => void;
+	isSaving?: boolean;
 }
 
 export function RootConfigNode({
@@ -22,6 +23,7 @@ export function RootConfigNode({
 	pluginId,
 	userConfigId,
 	onChange,
+	isSaving,
 }: Props) {
 	const [actionKey, setActionKey] = useState<{} | null>();
 
@@ -58,39 +60,46 @@ export function RootConfigNode({
 	}, [defaultValues]);
 
 	return (
-		<div>
-			<ConfigNode
-				node={config.node}
-				pluginId={pluginId}
-				userConfigId={userConfigId}
-				onChange={(id, value) =>
-					setValues((values) => ({ ...values, [id]: value }))
-				}
-				disabled={!canEdit || !!actionKey}
-				onAction={() => {
-					const actionKey = {};
-					setActionKey(actionKey);
+		<div className={styles.container}>
+			<div className={styles.settings}>
+				<ConfigNode
+					node={config.node}
+					pluginId={pluginId}
+					userConfigId={userConfigId}
+					onChange={(id, value) =>
+						setValues((values) => ({ ...values, [id]: value }))
+					}
+					disabled={!canEdit || !!actionKey}
+					onAction={() => {
+						const actionKey = {};
+						setActionKey(actionKey);
 
-					return (config) => {
-						setActionKey((current) => {
-							if (current === actionKey) {
-								return null;
+						return (config) => {
+							setActionKey((current) => {
+								if (current === actionKey) {
+									return null;
+								}
+								return current;
+							});
+							if (config) {
+								onChange(config);
 							}
-							return current;
-						});
-						if (config) {
-							onChange(config);
-						}
-					};
-				}}
-			/>
+						};
+					}}
+				/>
+			</div>
+
 			{canEdit && (
 				<div className={styles.saveContainer}>
+					<span className={styles.saveMessage}>
+						{hasChanges ? "Changes not saved" : "No changes"}
+					</span>
 					<IconButton
 						icon={IconDeviceFloppy}
 						iconSource="tabler"
 						style={hasChanges ? "background" : "simple"}
 						onClick={() => onSave(values)}
+						loading={isSaving}
 					/>
 				</div>
 			)}

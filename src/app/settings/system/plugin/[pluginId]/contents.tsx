@@ -57,25 +57,23 @@ export function Contents({ pluginId }: Props) {
 			.finally(() => setIsSaving(false));
 	};
 
-	return (
-		<div>
-			<h1>{t(`plugin.${pluginId}.name`)}</h1>
-			{configResponse.data ? (
-				configResponse.data.status == 200 && config ? (
-					<RootConfigNode
-						pluginId={pluginId}
-						userConfigId={null}
-						config={config}
-						onSave={save}
-						canEdit={canEdit}
-						onChange={setConfig}
-					/>
-				) : (
-					<h2>Config not found</h2>
-				)
-			) : (
-				<Spinner position="expand" />
-			)}
-		</div>
-	);
+	if (!configResponse.data) {
+		return <Spinner position="expand" />;
+	}
+
+	if (configResponse.data.status == 200 && config) {
+		return (
+			<RootConfigNode
+				pluginId={pluginId}
+				userConfigId={null}
+				config={config}
+				onSave={save}
+				canEdit={canEdit}
+				onChange={setConfig}
+				isSaving={isSaving}
+			/>
+		);
+	}
+
+	return <h2>Config not found</h2>;
 }

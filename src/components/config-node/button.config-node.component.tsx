@@ -3,6 +3,7 @@ import { safeFetch } from "@/lib/api.util";
 import { useNotificationStore } from "@/store/notification.store";
 import {
 	activatePluginConfigButton,
+	activateUserConfigButton,
 	ButtonConfigNode as ButtonConfigNodeType,
 	PluginConfig,
 } from "pipe-bomb-tanstack-client";
@@ -32,14 +33,17 @@ export function ButtonConfigNode({
 		}
 		setIsClicking(true);
 		const onComplete = onAction();
-		const request = safeFetch(activatePluginConfigButton, pluginId, {
-			id: node.id,
-		});
+		const request = userConfigId
+			? safeFetch(activateUserConfigButton, pluginId, userConfigId, {
+					id: node.id,
+				})
+			: safeFetch(activatePluginConfigButton, pluginId, {
+					id: node.id,
+				});
 
 		request.then(([status, data]) => {
 			setIsClicking(false);
 			if (status == 200) {
-				console.log("Clicked");
 				onComplete(data);
 			} else {
 				createNotification("Failed to activate button");
