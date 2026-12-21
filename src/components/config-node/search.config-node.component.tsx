@@ -42,7 +42,13 @@ export function SearchConfigNode({
 	}, [node]);
 
 	useEffect(() => {
-		if (isDebouncing || !debounceValue) {
+		if (isDebouncing) {
+			return;
+		}
+
+		if (!debounceValue) {
+			setResults(null);
+			setIsSearching(false);
 			return;
 		}
 
@@ -56,7 +62,7 @@ export function SearchConfigNode({
 					userConfigId,
 					{
 						id: node.id,
-						query: value,
+						query: debounceValue,
 					},
 					{
 						signal: abortController.signal,
@@ -67,7 +73,7 @@ export function SearchConfigNode({
 					pluginId,
 					{
 						id: node.id,
-						query: value,
+						query: debounceValue,
 					},
 					{
 						signal: abortController.signal,
@@ -88,7 +94,14 @@ export function SearchConfigNode({
 		});
 
 		return () => abortController.abort();
-	}, [debounceValue, isDebouncing, node]);
+	}, [
+		debounceValue,
+		isDebouncing,
+		node.id,
+		pluginId,
+		userConfigId,
+		createNotification,
+	]);
 
 	return (
 		<div className={styles.container}>

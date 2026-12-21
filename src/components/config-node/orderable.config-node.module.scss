@@ -1,0 +1,53 @@
+.container {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	list-style: none;
+	padding: 0;
+	margin: 0;
+}
+
+.item {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	background: var(--bg-surface);
+	border: 1px solid var(--border-default);
+	border-radius: 8px;
+	padding: 4px;
+}
+
+.handle {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	border: none;
+	border-radius: 6px;
+	background: transparent;
+	color: var(--fg-secondary);
+	cursor: grab;
+	touch-action: none;
+
+	&:hover:not(:disabled) {
+		background: var(--bg-surface);
+		color: var(--fg-primary);
+	}
+
+	&:active:not(:disabled) {
+		cursor: grabbing;
+	}
+
+	&:disabled {
+		cursor: default;
+		opacity: 0.4;
+	}
+}
+
+.content {
+	flex: 1;
+	min-width: 0;
+}

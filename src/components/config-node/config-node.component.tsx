@@ -9,6 +9,7 @@ import { IconMoodSadDizzy } from "@tabler/icons-react";
 import { SearchConfigNode } from "@/components/config-node/search.config-node.component";
 import { MarkdownConfigNode } from "@/components/config-node/markdown.config-node.component";
 import { ButtonConfigNode } from "@/components/config-node/button.config-node.component";
+import { OrderableConfigNode } from "@/components/config-node/orderable.config-node.component";
 
 interface Props {
 	node: PluginConfig["node"];
@@ -68,6 +69,17 @@ export function ConfigNode({
 			);
 		case "markdown":
 			return <MarkdownConfigNode node={node} />;
+		case "orderable":
+			return (
+				<OrderableConfigNode
+					node={node}
+					pluginId={pluginId}
+					userConfigId={userConfigId}
+					onChange={onChange}
+					disabled={disabled}
+					onAction={onAction}
+				/>
+			);
 		case "button":
 			return (
 				<ButtonConfigNode

@@ -6,6 +6,15 @@ import { IconDeviceFloppy } from "@tabler/icons-react";
 import { useEffect, useMemo, useState } from "react";
 import styles from "./root.config-node.module.scss";
 
+const valuesEqual = (a: unknown, b: unknown) => {
+	if (Array.isArray(a) && Array.isArray(b)) {
+		return (
+			a.length === b.length && a.every((value, index) => value === b[index])
+		);
+	}
+	return a === b;
+};
+
 interface Props {
 	config: PluginConfig;
 	pluginId: string;
@@ -30,13 +39,29 @@ export function RootConfigNode({
 	const defaultValues = useMemo(() => {
 		const values: Record<string, any> = {};
 		const evaluate = (node: PluginConfig["node"]) => {
-			if (node.type == "section") {
-				for (const child of node.children) {
-					evaluate(child);
-				}
-			}
-			if (node.type == "text") {
-				values[node.id] = node.value;
+			switch (node.type) {
+				case "section":
+					for (const child of node.children) {
+						evaluate(child);
+					}
+					break;
+				case "orderable":
+					values[node.id] = node.children.map((child) => child.orderableId);
+					for (const child of node.children) {
+						evaluate(child.child);
+					}
+					break;
+				case "search":
+					if (node.results) {
+						evaluate(node.results);
+					}
+					break;
+				case "text":
+					values[node.id] = node.value;
+					break;
+				case "checkbox":
+					values[node.id] = node.checked;
+					break;
 			}
 		};
 		evaluate(config.node);
@@ -45,11 +70,9 @@ export function RootConfigNode({
 
 	const [values, setValues] = useState<Record<string, any>>({});
 	const hasChanges = useMemo(() => {
-		for (const [key, value] of Object.entries(defaultValues)) {
-			if (key in values) {
-				if (value !== values[key]) {
-					return true;
-				}
+		for (const [key, value] of Object.entries(values)) {
+			if (!(key in defaultValues) || !valuesEqual(defaultValues[key], value)) {
+				return true;
 			}
 		}
 		return false;
