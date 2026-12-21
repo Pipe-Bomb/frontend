@@ -11,7 +11,7 @@ import {
 	useGetPluginConfig,
 } from "@api";
 import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 interface Props {
 	pluginId: string;
@@ -28,6 +28,15 @@ export function Contents({ pluginId }: Props) {
 			enabled: true,
 		},
 	});
+	const [config, setConfig] = useState(
+		(configResponse.data?.status == 200 && configResponse.data.data) || null,
+	);
+
+	useEffect(() => {
+		if (configResponse.data?.status == 200) {
+			setConfig(configResponse.data.data);
+		}
+	}, [configResponse.data]);
 
 	const save = (values: PluginConfigUpdateDtoValues) => {
 		if (isSaving) {
@@ -48,22 +57,23 @@ export function Contents({ pluginId }: Props) {
 			.finally(() => setIsSaving(false));
 	};
 
-	return (
-		<div>
-			<h1>{t(`plugin.${pluginId}.name`)}</h1>
-			{configResponse.data ? (
-				configResponse.data.status == 200 ? (
-					<RootConfigNode
-						config={configResponse.data.data}
-						onSave={save}
-						canEdit={canEdit}
-					/>
-				) : (
-					<h2>Config not found</h2>
-				)
-			) : (
-				<Spinner position="expand" />
-			)}
-		</div>
-	);
+	if (!configResponse.data) {
+		return <Spinner position="expand" />;
+	}
+
+	if (configResponse.data.status == 200 && config) {
+		return (
+			<RootConfigNode
+				pluginId={pluginId}
+				userConfigId={null}
+				config={config}
+				onSave={save}
+				canEdit={canEdit}
+				onChange={setConfig}
+				isSaving={isSaving}
+			/>
+		);
+	}
+
+	return <h2>Config not found</h2>;
 }

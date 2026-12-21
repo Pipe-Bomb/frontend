@@ -1,3 +1,28 @@
+.container {
+	position: relative;
+	height: 100%;
+	display: flex;
+
+	.settings {
+		width: 100%;
+		overflow-y: scroll;
+		padding-bottom: 96px;
+	}
+}
+
 .saveContainer {
-	margin: 16px 8px;
+	position: absolute;
+	bottom: 32px;
+	right: 32px;
+	border: 2px solid var(--accent-primary);
+	padding: 8px;
+	border-radius: 32px;
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	background: var(--color-accent-900);
+
+	.saveMessage {
+		padding-left: 8px;
+	}
 }
